@@ -13,5 +13,7 @@ public interface ComprobanteRepository extends JpaRepository<Comprobante, Long>,
 
     Optional<Comprobante> findFirstBySerieAndCorrelativo(String serie, int correlativo);
 
+    List<Comprobante> findByTipoDocAndEstado(String tipoDoc, String estado);
+
     List<Comprobante> findByFechaEmisionBetween(LocalDateTime desde, LocalDateTime hasta);
 }

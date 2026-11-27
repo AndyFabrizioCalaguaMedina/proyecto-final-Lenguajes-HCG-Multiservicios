@@ -46,6 +46,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.PUT, "/api/quotations/*").hasAuthority("COTIZACIONES_EDITAR")
                         .requestMatchers(HttpMethod.PATCH, "/api/quotations/*/status").hasAuthority("COTIZACIONES_EDITAR")
                         .requestMatchers(HttpMethod.POST, "/api/quotations/*/convertir-boleta").hasAuthority("COMPROBANTES_CREAR")
+                        .requestMatchers("/api/ml/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/documents", "/api/documents/**").hasAuthority("DOCUMENTOS_VER")
                         .requestMatchers(HttpMethod.POST, "/api/documents").hasAuthority("DOCUMENTOS_CREAR")
                         .requestMatchers(HttpMethod.PUT, "/api/documents/*").hasAuthority("DOCUMENTOS_EDITAR")
