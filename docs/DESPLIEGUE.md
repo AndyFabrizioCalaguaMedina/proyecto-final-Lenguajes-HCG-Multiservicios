@@ -40,6 +40,24 @@ Orden: 1) backend en Render, 2) frontend en Vercel, 3) volver a Render a permiti
 ## 3. Permitir el frontend en el backend (CORS)
 En Render → Environment: `HCG_CORS_ORIGINS=https://<proyecto>.vercel.app,http://localhost:5173` → guarda (se redespliega).
 
+## 4. Servicio de Machine Learning (opcional, FastAPI en Render)
+El backend funciona sin este servicio: si no responde, solo se avisa en el panel de pronóstico del cliente.
+1. En Render: **New → Web Service** → mismo repositorio. Root Directory `ml-service`, Runtime **Docker**, Plan Free.
+2. Variable `ML_API_KEY` = una clave larga aleatoria (la misma que usará el backend).
+3. Cuando esté *Live*, comprueba `https://<ml>.onrender.com/health` → `{"estado":"ok","modelo_listo":true}`.
+4. En el servicio del **backend** agrega:
+
+| Variable | Valor |
+|---|---|
+| `HCG_ML_URL` | `https://<ml>.onrender.com` |
+| `HCG_ML_API_KEY` | la misma `ML_API_KEY` |
+| `HCG_ML_TIMEOUT_SECONDS` | `60` (el plan gratis tarda ~1 min en despertar) |
+
+Notas: el modelo arranca con **datos sintéticos**. Un ADMIN puede pulsar *Reentrenar con pedidos reales* en el detalle de un
+cliente (exige 60 pedidos y 8 clientes con 2 o más; un pedido = cotización aprobada o facturada con productos del catálogo). El disco gratuito de Render es efímero: tras un
+reinicio el modelo vuelve al sintético hasta reentrenar otra vez. El bot que evita que el backend se duerma puede
+apuntar también a `/health` del servicio ML.
+
 ## Probar con Docker en tu PC (opcional)
 ```powershell
 cd backend

@@ -86,3 +86,21 @@ Respuesta: `{ "total", "creados", "actualizados", "errores": [ { "fila", "codigo
 
 ### Factura y boleta — `POST /api/v1/boletas/emitir`
 Nuevo campo `tipoDoc`: `"03"` boleta (por defecto, serie `BBB1`) o `"01"` factura (serie `FFF1`, creada en la migración V8). La factura exige `cliente.tipoDoc = "6"` con RUC de 11 dígitos y razón social (`FACTURA_REQUIERE_RUC`). `GET /api/v1/boletas?tipo=01|03` filtra por tipo.
+
+## Machine Learning — demanda de productos (stock)
+Dos árboles de decisión (scikit-learn) servidos por FastAPI (`ml-service/`); el backend actúa de intermediario.
+
+- **Mayorista** = empresas (clientes con RUC): qué productos pedirá **cada empresa** en su próximo pedido. Un *pedido* es una cotización APROBADA o FACTURADA con productos del catálogo.
+- **Minorista** = público general: qué productos se **venderán más** en las próximas 4 semanas, sin importar el cliente. Se calcula con las **boletas ACEPTADAS**, uniendo cada línea al producto por su código.
+
+| Método | Ruta | Permiso | Descripción |
+|---|---|---|---|
+| GET | `/api/clients/{id}/product-forecast` | `CLIENTES_VER` | Hasta 5 productos que probablemente pedirá ese cliente: probabilidad, nivel, cantidad sugerida, `stock_actual`, `faltante` y la ruta del árbol (`motivos`). Un cliente sin historial recibe los productos más populares (`sin_historial: true`) |
+| GET | `/api/clients/wholesale-forecast` | `CLIENTES_VER` | Demanda esperada de las empresas por producto (probabilidad media, empresas muy probables, demanda esperada, stock, faltante) y la lista de empresas con pedidos. Cada empresa se predice con su propio historial |
+| GET | `/api/clients/retail-forecast` | `CLIENTES_VER` | Top 10 de productos por unidades esperadas en 4 semanas, con tendencia (SUBE/ESTABLE/BAJA), unidades de las últimas 4 semanas, stock, `faltante`, `semanas_cobertura` y la ruta del árbol. Sin boletas aceptadas: `sin_datos: true` |
+| GET | `/api/ml/model` | ADMIN | Métricas, importancia de variables y reglas del árbol del mayorista |
+| POST | `/api/ml/retrain` | ADMIN | Reentrena el mayorista con todos los pedidos reales (400 `ML_DATOS_INSUFICIENTES` si no hay; el servicio ML exige 60 pedidos y 8 clientes recurrentes) |
+| POST | `/api/ml/retrain-retail` | ADMIN | Reentrena el minorista con las boletas aceptadas (el servicio ML exige 20 semanas de ventas y 3 productos) |
+
+Si el servicio de ML no responde: `503` con `errorCode: ML_NO_DISPONIBLE`.
+Variables del backend: `HCG_ML_ENABLED`, `HCG_ML_URL`, `HCG_ML_API_KEY`, `HCG_ML_TIMEOUT_SECONDS`.

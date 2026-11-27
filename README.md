@@ -60,3 +60,8 @@ El historial de operaciones del cliente (columna "Operaciones" del diseño) se c
 
 La referencia actualizada está en [docs/AUDITORIA_BACKEND_FRONTEND.md](docs/AUDITORIA_BACKEND_FRONTEND.md). CORS permite los puertos 3000 y 5173; Swagger está en /swagger-ui/index.html. Configure HCG_JWT_SECRET explícitamente. El bootstrap de administrador requiere HCG_ADMIN_USERNAME, HCG_ADMIN_EMAIL y HCG_ADMIN_PASSWORD; no tiene credenciales automáticas.
 
+
+## Machine Learning (`ml-service/`)
+Servicio FastAPI con árboles de decisión para decidir qué stockear primero: **Predicción minorista** (qué se venderá más al público
+general, según las boletas) y **Predicción mayorista** (qué pedirá cada empresa con RUC). Se abren con los botones de la página
+Clientes. Ver `ml-service/README.md` y `docs/DESPLIEGUE.md` (sección 4).
