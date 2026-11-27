@@ -1,12 +1,15 @@
-import { CircleCheck, X } from 'lucide-react'
+import { CircleCheck, Sparkles, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import TablaClientes from './components/TablaClientes'
 import RegistrarClientes from './components/RegistrarClientes'
+import PrediccionSegmento from './components/PrediccionSegmento'
+import { tienePermiso } from '../../services/sesion'
 
 export default function ClientesPage() {
     const [mostrarForm, setMostrarForm] = useState(false);
     const [aviso, setAviso] = useState(null); // { texto, ok }
     const [recarga, setRecarga] = useState(0)
+    const [segmentoPred, setSegmentoPred] = useState(null) // 'MINORISTA' | 'MAYORISTA' | null
 
     useEffect(() => {
         if (!aviso) return
@@ -43,7 +46,17 @@ export default function ClientesPage() {
                         Registro y control de clientes
                     </p>
                 </div>
-                <div>
+                <div className='flex flex-wrap items-start justify-end gap-2'>
+                    {tienePermiso('CLIENTES_VER') && ['MINORISTA', 'MAYORISTA'].map((seg) => (
+                        <button
+                            key={seg}
+                            onClick={() => setSegmentoPred(seg)}
+                            className='flex items-center gap-2 text-center text-hcg-navy text-sm font-semibold bg-white border border-hcg-navy rounded-xl p-3'
+                        >
+                            <Sparkles size={15} className='text-hcg-gold' />
+                            Predicción {seg === 'MINORISTA' ? 'minorista' : 'mayorista'}
+                        </button>
+                    ))}
                     <button
                         onClick={() => setMostrarForm(true)}
                         className='flex gap-2 text-center text-white text-sm font-semibold bg-hcg-navy rounded-xl p-3 '
@@ -75,6 +88,8 @@ export default function ClientesPage() {
                     </div>
                 )}
             </div>
+
+            {segmentoPred && <PrediccionSegmento segmentoInicial={segmentoPred} onCerrar={() => setSegmentoPred(null)} />}
 
         </section>
     );

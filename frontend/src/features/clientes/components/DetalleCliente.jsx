@@ -1,4 +1,6 @@
 import { X } from 'lucide-react'
+import PronosticoProductos from './PronosticoProductos'
+import { tienePermiso } from '../../../services/sesion'
 
 const Dato = ({ label, valor }) => (
     <div>
@@ -13,7 +15,7 @@ export default function DetalleCliente({ cliente: c, onCerrar }) {
     return (
         <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/40 p-4" onClick={onCerrar}>
             <div role="dialog" aria-modal="true" aria-label="Detalle del cliente"
-                className="w-full max-w-lg rounded-xl bg-white p-6 shadow-xl" onClick={(e) => e.stopPropagation()}>
+                className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl bg-white p-6 shadow-xl" onClick={(e) => e.stopPropagation()}>
                 <div className="flex items-start justify-between gap-4">
                     <div>
                         <p className="text-xs font-semibold text-hcg-gold">{c.codigo}</p>
@@ -43,6 +45,7 @@ export default function DetalleCliente({ cliente: c, onCerrar }) {
                     <div className="sm:col-span-2"><Dato label="Dirección" valor={c.direccion} /></div>
                     <Dato label="Registrado" valor={c.fechaRegistro ? new Date(c.fechaRegistro).toLocaleDateString('es-PE') : null} />
                 </dl>
+                {c.activo && tienePermiso('CLIENTES_VER') && <PronosticoProductos clienteId={c.id} />}
             </div>
         </div>
     )
